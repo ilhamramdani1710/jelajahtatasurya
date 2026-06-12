@@ -1,0 +1,588 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito', sans-serif; }
+  #game-root {
+    min-height: 560px;
+    background: linear-gradient(160deg, #0a0a2e 0%, #1a1a5e 40%, #0d2a5e 70%, #0a1a3e 100%);
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .stars-bg {
+    position: absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0;
+  }
+  .page { width:100%; display:flex; flex-direction:column; align-items:center; padding:24px 20px; position:relative; z-index:1; }
+  .hidden { display:none !important; }
+
+  /* Cover */
+  .cover-badge {
+    background: rgba(255,200,50,0.15);
+    border: 1.5px solid rgba(255,200,50,0.4);
+    color: #ffe066;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .game-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    text-align: center;
+    line-height: 1.3;
+    margin-bottom: 6px;
+    text-shadow: 0 2px 12px rgba(100,150,255,0.5);
+  }
+  .game-subtitle {
+    font-size: 13px;
+    color: rgba(200,220,255,0.8);
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .dev-box {
+    background: rgba(255,255,255,0.07);
+    border: 0.5px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 10px 20px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .dev-label { font-size: 11px; color: rgba(180,200,255,0.6); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
+  .dev-name { font-size: 13px; color: #c8d8ff; font-weight: 600; line-height: 1.6; }
+  .school-label { font-size: 12px; color: rgba(180,200,255,0.5); margin-top: 6px; }
+
+  .planet-row { display:flex; gap:10px; margin:10px 0 16px; justify-content:center; flex-wrap:wrap; }
+  .planet-icon { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:26px; }
+
+  .btn-main {
+    background: linear-gradient(135deg, #4f8ef7, #7c4dff);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 800;
+    border: none;
+    border-radius: 30px;
+    padding: 13px 40px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(100,120,255,0.4);
+    letter-spacing: 1px;
+    transition: transform 0.12s, box-shadow 0.12s;
+    font-family: 'Nunito', sans-serif;
+  }
+  .btn-main:hover { transform: scale(1.04); box-shadow: 0 6px 28px rgba(100,120,255,0.55); }
+  .btn-main:active { transform: scale(0.97); }
+
+  /* Narration */
+  .narration-box {
+    background: rgba(255,255,255,0.08);
+    border: 0.5px solid rgba(255,255,255,0.18);
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-size: 14px;
+    color: #d8e8ff;
+    line-height: 1.6;
+    text-align: center;
+    margin-bottom: 18px;
+    width: 100%;
+  }
+  .narrator-tag { font-size: 11px; color: #7ec8ff; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; display:block; margin-bottom:4px; }
+
+  /* Level header */
+  .level-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    width: 100%;
+  }
+  .level-badge {
+    background: linear-gradient(135deg, #4f8ef7, #7c4dff);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 14px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .progress-bar-wrap {
+    flex: 1;
+    height: 8px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4f8ef7, #ffe066);
+    border-radius: 10px;
+    transition: width 0.4s ease;
+  }
+  .score-display {
+    background: rgba(255,220,50,0.15);
+    border: 1px solid rgba(255,220,50,0.35);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffe066;
+    white-space: nowrap;
+  }
+
+  /* Question */
+  .question-card {
+    background: rgba(255,255,255,0.07);
+    border: 0.5px solid rgba(255,255,255,0.15);
+    border-radius: 14px;
+    padding: 16px 18px;
+    width: 100%;
+    margin-bottom: 14px;
+  }
+  .q-number { font-size: 11px; color: #7ec8ff; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .q-text { font-size: 16px; font-weight: 700; color: #fff; line-height: 1.4; }
+
+  /* Options */
+  .options-wrap { display:flex; flex-direction:column; gap:10px; width:100%; }
+  .opt-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.18);
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #d8e8ff;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s, border 0.15s, transform 0.1s;
+    font-family: 'Nunito', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .opt-btn:hover:not(:disabled) { background: rgba(100,150,255,0.18); border-color: rgba(100,150,255,0.5); transform: translateX(3px); }
+  .opt-btn:disabled { cursor: default; transform: none; }
+  .opt-btn.correct { background: rgba(50,200,100,0.2); border-color: #3dc878; color: #7fffa8; }
+  .opt-btn.wrong { background: rgba(220,60,60,0.2); border-color: #e05555; color: #ffaaaa; }
+  .opt-letter {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; flex-shrink: 0;
+    color: #fff;
+  }
+
+  /* Feedback */
+  .feedback-box {
+    width: 100%;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    margin-top: 4px;
+    transition: all 0.2s;
+  }
+  .feedback-box.correct { background: rgba(50,200,100,0.18); border: 1px solid #3dc878; color: #7fffa8; }
+  .feedback-box.wrong { background: rgba(220,60,60,0.18); border: 1px solid #e05555; color: #ffaaaa; }
+
+  /* Next btn */
+  .btn-next {
+    margin-top: 14px;
+    background: linear-gradient(135deg, #3dc878, #4f8ef7);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    border: none;
+    border-radius: 30px;
+    padding: 11px 32px;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    transition: transform 0.12s;
+  }
+  .btn-next:hover { transform: scale(1.04); }
+
+  /* Result */
+  .result-trophy { font-size: 64px; text-align:center; margin-bottom:6px; filter: drop-shadow(0 4px 16px rgba(255,200,50,0.5)); }
+  .result-title { font-size: 22px; font-weight: 800; color: #fff; text-align: center; margin-bottom: 6px; }
+  .result-score-big {
+    font-size: 48px; font-weight: 800; color: #ffe066;
+    text-align: center;
+    text-shadow: 0 2px 16px rgba(255,200,50,0.5);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .result-max { font-size: 14px; color: rgba(200,220,255,0.6); text-align: center; margin-bottom: 12px; }
+  .stars-row { display:flex; gap:6px; justify-content:center; margin-bottom:14px; }
+  .star { font-size: 32px; transition: all 0.3s; }
+  .star.lit { filter: drop-shadow(0 2px 8px rgba(255,200,50,0.7)); }
+  .star.dim { opacity: 0.25; filter: grayscale(1); }
+  .result-msg {
+    background: rgba(255,255,255,0.07);
+    border: 0.5px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-size: 14px;
+    color: #c8e0ff;
+    text-align: center;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .result-breakdown {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; width: 100%; margin-bottom: 16px;
+  }
+  .breakdown-card {
+    background: rgba(255,255,255,0.07);
+    border: 0.5px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .breakdown-label { font-size: 11px; color: rgba(180,200,255,0.6); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .breakdown-val { font-size: 20px; font-weight: 800; color: #fff; }
+  .btn-replay {
+    background: linear-gradient(135deg, #7c4dff, #4f8ef7);
+    color: #fff; font-size: 15px; font-weight: 800;
+    border: none; border-radius: 30px;
+    padding: 12px 36px; cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    margin-bottom: 8px;
+    transition: transform 0.12s;
+  }
+  .btn-replay:hover { transform: scale(1.04); }
+
+  /* Outro */
+  .outro-emoji { font-size: 56px; text-align:center; margin:10px 0; }
+  .outro-title { font-size: 20px; font-weight: 800; color: #fff; text-align:center; margin-bottom:8px; }
+  .outro-text { font-size: 14px; color: rgba(200,220,255,0.8); text-align:center; line-height:1.6; }
+  .credit-box {
+    background: rgba(255,255,255,0.05);
+    border: 0.5px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 12px 20px;
+    margin-top: 16px;
+    text-align: center;
+    width: 100%;
+  }
+  .credit-title { font-size: 11px; color: rgba(180,200,255,0.5); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .credit-text { font-size: 12px; color: rgba(180,200,255,0.7); line-height: 1.8; }
+
+  .bonus-badge {
+    background: linear-gradient(135deg, #ff9a00, #e040fb);
+    color: #fff; font-size: 12px; font-weight: 800;
+    padding: 5px 14px; border-radius: 20px;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+</style>
+
+<div id="game-root">
+  <canvas class="stars-bg" id="starCanvas"></canvas>
+
+  <!-- COVER -->
+  <div class="page" id="page-cover">
+    <div style="height:16px"></div>
+    <div class="cover-badge">Game Edukasi IPAS Kelas II SD</div>
+    <div style="font-size:36px;text-align:center;margin-bottom:10px;filter:drop-shadow(0 4px 20px rgba(100,180,255,0.5))">🚀🌍</div>
+    <div class="game-title">Jelajah Tata Surya<br>dan Dunia Makhluk Hidup</div>
+    <div class="game-subtitle">Petualangan Seru Menuju Bintang ⭐</div>
+    <div class="planet-row">
+      <div class="planet-icon" style="background:radial-gradient(circle at 35% 35%,#ffb347,#ff6600)">☀️</div>
+      <div class="planet-icon" style="background:radial-gradient(circle at 35% 35%,#6ec6ff,#1565c0)">🌍</div>
+      <div class="planet-icon" style="background:radial-gradient(circle at 35% 35%,#f7c99e,#c67c3a)">♄</div>
+      <div class="planet-icon" style="background:radial-gradient(circle at 35% 35%,#b39ddb,#512da8)">🪐</div>
+      <div class="planet-icon" style="background:radial-gradient(circle at 35% 35%,#80cbc4,#00695c)">🌱</div>
+    </div>
+    <div class="narration-box">
+      <span class="narrator-tag">🎙️ Narator</span>
+      "Halo, Sahabat Hebat! Selamat datang di petualangan luar angkasa. Hari ini kita akan menjelajahi planet-planet dan belajar tentang makhluk hidup. Jawablah setiap pertanyaan dengan benar untuk mengumpulkan bintang. Selamat bermain!"
+    </div>
+    <div class="dev-box">
+      <div class="dev-label">👨‍💻 Pengembang</div>
+      <div class="dev-name">Mochammad Ilham Ramdani<br>Amanda Ramadani Aditya</div>
+      <div class="school-label">SDN 4 Cisalada · Tahun 2026</div>
+    </div>
+    <button class="btn-main" onclick="startGame()">MULAI ▶️</button>
+    <div style="height:16px"></div>
+  </div>
+
+  <!-- QUESTION PAGE -->
+  <div class="page hidden" id="page-question">
+    <div style="height:8px"></div>
+    <div class="level-header">
+      <div id="level-badge" class="level-badge">Level 1</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+      <div class="score-display">⭐ <span id="score-live">0</span></div>
+    </div>
+    <div class="narration-box hidden" id="narration-q" style="margin-bottom:10px">
+      <span class="narrator-tag">🎙️ Narator</span>
+      <span id="narration-text"></span>
+    </div>
+    <div class="question-card">
+      <div class="q-number" id="q-number">Soal 1 dari 12</div>
+      <div class="q-text" id="q-text"></div>
+    </div>
+    <div class="options-wrap" id="options-wrap"></div>
+    <div class="feedback-box hidden" id="feedback-box"></div>
+    <button class="btn-next hidden" id="btn-next" onclick="nextQuestion()">Lanjut →</button>
+    <div style="height:16px"></div>
+  </div>
+
+  <!-- RESULT PAGE -->
+  <div class="page hidden" id="page-result">
+    <div style="height:12px"></div>
+    <div class="result-trophy" id="result-trophy">🏆</div>
+    <div class="result-title" id="result-title">SELAMAT!</div>
+    <div class="result-score-big" id="result-score">120</div>
+    <div class="result-max">dari 120 poin</div>
+    <div class="stars-row" id="stars-row"></div>
+    <div class="result-msg" id="result-msg"></div>
+    <div class="result-breakdown">
+      <div class="breakdown-card"><div class="breakdown-label">Benar</div><div class="breakdown-val" id="bd-correct" style="color:#7fffa8">-</div></div>
+      <div class="breakdown-card"><div class="breakdown-label">Salah</div><div class="breakdown-val" id="bd-wrong" style="color:#ffaaaa">-</div></div>
+      <div class="breakdown-card"><div class="breakdown-label">Skor</div><div class="breakdown-val" style="color:#ffe066" id="bd-score">-</div></div>
+      <div class="breakdown-card"><div class="breakdown-label">Peringkat</div><div class="breakdown-val" id="bd-rank" style="color:#c8a0ff">-</div></div>
+    </div>
+    <button class="btn-replay" onclick="replayGame()">🔄 Main Lagi</button>
+    <button class="btn-next" onclick="showOutro()" style="background:rgba(255,255,255,0.1);border:0.5px solid rgba(255,255,255,0.2);color:#c8d8ff;margin-top:4px">Selesai ✓</button>
+    <div style="height:16px"></div>
+  </div>
+
+  <!-- OUTRO PAGE -->
+  <div class="page hidden" id="page-outro">
+    <div style="height:20px"></div>
+    <div class="outro-emoji">🚀🌟</div>
+    <div class="outro-title">Petualangan Selesai!</div>
+    <div class="narration-box">
+      <span class="narrator-tag">🎙️ Narator</span>
+      "Terima kasih telah bermain Jelajah Tata Surya dan Dunia Makhluk Hidup. Sampai jumpa pada petualangan berikutnya!"
+    </div>
+    <div class="outro-text">Kamu adalah penjelajah yang hebat!<br>Terus belajar dan semangat! 💪</div>
+    <div class="credit-box">
+      <div class="credit-title">🌟 Tentang Game Ini</div>
+      <div class="credit-text">
+        Game Edukasi IPAS Kelas II SD<br>
+        <strong style="color:#c8d8ff">Pengembang:</strong><br>
+        Mochammad Ilham Ramdani<br>
+        Amanda Ramadani Aditya<br>
+        <strong style="color:#c8d8ff">SDN 4 Cisalada · 2026</strong>
+      </div>
+    </div>
+    <button class="btn-main" onclick="replayGame()" style="margin-top:20px">🎮 Main Lagi</button>
+    <div style="height:20px"></div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  { level:1, soal:"Planet tempat kita tinggal adalah ....", options:["Mars","Bumi","Jupiter"], correct:1, feedbackOk:"🎉 Hebat! Kita tinggal di Bumi.", feedbackWrong:"😢 Coba lagi ya." },
+  { level:1, soal:"Planet yang paling dekat dengan Matahari adalah ....", options:["Merkurius","Venus","Bumi"], correct:0, feedbackOk:"🎉 Benar sekali!", feedbackWrong:"😢 Yuk coba lagi." },
+  { level:1, soal:"Planet terbesar di tata surya adalah ....", options:["Mars","Bumi","Jupiter"], correct:2, feedbackOk:"🎉 Keren! Jupiter adalah planet terbesar.", feedbackWrong:"😢 Belum tepat." },
+  { level:1, soal:"Planet yang memiliki cincin yang sangat indah adalah ....", options:["Saturnus","Merkurius","Venus"], correct:0, feedbackOk:"🎉 Hebat!", feedbackWrong:"😢 Ayo coba lagi." },
+  { level:1, soal:"Bumi disebut planet ....", options:["Merah","Biru","Kuning"], correct:1, feedbackOk:"🎉 Betul! Bumi tampak biru dari luar angkasa.", feedbackWrong:"😢 Belum tepat." },
+  { level:2, soal:"Berikut yang termasuk makhluk hidup adalah ....", options:["Meja","Kucing","Batu"], correct:1, feedbackOk:"🎉 Benar! Kucing adalah makhluk hidup.", feedbackWrong:"😢 Coba lagi." },
+  { level:2, soal:"Makhluk hidup membutuhkan ....", options:["Makanan","Cat","Pasir"], correct:0, feedbackOk:"🎉 Hebat!", feedbackWrong:"😢 Belum tepat." },
+  { level:2, soal:"Manusia bernapas menggunakan ....", options:["Hidung","Telinga","Mata"], correct:0, feedbackOk:"🎉 Betul sekali.", feedbackWrong:"😢 Yuk belajar lagi." },
+  { level:2, soal:"Tumbuhan membutuhkan ....", options:["Cahaya matahari","Mainan","Televisi"], correct:0, feedbackOk:"🎉 Hebat!", feedbackWrong:"😢 Coba lagi ya." },
+  { level:2, soal:"Salah satu ciri makhluk hidup adalah ....", options:["Diam selamanya","Tumbuh","Tidak membutuhkan makanan"], correct:1, feedbackOk:"🎉 Luar biasa!", feedbackWrong:"😢 Belum tepat." },
+  { level:3, soal:"Yang termasuk benda mati adalah ....", options:["Ayam","Pohon","Kursi"], correct:2, feedbackOk:"🎉 Benar!", feedbackWrong:"😢 Coba lagi." },
+  { level:3, soal:"Planet yang kita tinggali adalah ....", options:["Bumi","Mars","Venus"], correct:0, feedbackOk:"🎉 Hebat!", feedbackWrong:"😢 Coba lagi ya." },
+];
+
+const narrations = {
+  1: "Kita akan memulai perjalanan ke tata surya! 🚀",
+  2: "Sekarang kita belajar tentang makhluk hidup. 🌿",
+  3: "Level Bonus! Ayo tunjukkan kemampuanmu! 🌟",
+};
+
+let currentQ = 0;
+let score = 0;
+let correctCount = 0;
+let answered = false;
+
+function show(id) {
+  ['page-cover','page-question','page-result','page-outro'].forEach(p => {
+    document.getElementById(p).classList.add('hidden');
+  });
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function startGame() {
+  currentQ = 0; score = 0; correctCount = 0;
+  show('page-question');
+  loadQuestion();
+}
+
+function replayGame() { startGame(); }
+
+function loadQuestion() {
+  answered = false;
+  const q = questions[currentQ];
+  const prev = currentQ > 0 ? questions[currentQ - 1] : null;
+  const narrationEl = document.getElementById('narration-q');
+  const narrationText = document.getElementById('narration-text');
+
+  if (!prev || prev.level !== q.level) {
+    narrationEl.classList.remove('hidden');
+    narrationText.textContent = narrations[q.level];
+  } else {
+    narrationEl.classList.add('hidden');
+  }
+
+  const levelBadge = document.getElementById('level-badge');
+  if (q.level === 1) {
+    levelBadge.textContent = 'Level 1: Planet';
+    levelBadge.style.background = 'linear-gradient(135deg,#4f8ef7,#7c4dff)';
+  } else if (q.level === 2) {
+    levelBadge.textContent = 'Level 2: Makhluk Hidup';
+    levelBadge.style.background = 'linear-gradient(135deg,#3dc878,#00897b)';
+  } else {
+    levelBadge.innerHTML = '<span style="background:linear-gradient(135deg,#ff9a00,#e040fb);-webkit-background-clip:text;-webkit-text-fill-color:transparent">⭐ Level Bonus</span>';
+    levelBadge.style.background = 'rgba(255,150,0,0.2)';
+    levelBadge.style.border = '1px solid rgba(255,150,0,0.4)';
+  }
+
+  document.getElementById('q-number').textContent = `Soal ${currentQ + 1} dari ${questions.length}`;
+  document.getElementById('q-text').textContent = q.soal;
+  document.getElementById('score-live').textContent = score;
+
+  const pct = (currentQ / questions.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  const wrap = document.getElementById('options-wrap');
+  wrap.innerHTML = '';
+  const letters = ['A', 'B', 'C'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span>${opt}`;
+    btn.onclick = () => selectAnswer(i, btn);
+    wrap.appendChild(btn);
+  });
+
+  document.getElementById('feedback-box').classList.add('hidden');
+  document.getElementById('btn-next').classList.add('hidden');
+}
+
+function selectAnswer(idx, btn) {
+  if (answered) return;
+  answered = true;
+  const q = questions[currentQ];
+  const allBtns = document.querySelectorAll('.opt-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedback-box');
+  if (idx === q.correct) {
+    btn.classList.add('correct');
+    score += 10;
+    correctCount++;
+    fb.textContent = q.feedbackOk;
+    fb.className = 'feedback-box correct';
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.correct].classList.add('correct');
+    fb.textContent = q.feedbackWrong;
+    fb.className = 'feedback-box wrong';
+  }
+  fb.classList.remove('hidden');
+
+  document.getElementById('score-live').textContent = score;
+  document.getElementById('btn-next').classList.remove('hidden');
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= questions.length) {
+    showResult();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showResult() {
+  show('page-result');
+  document.getElementById('progress-fill').style.width = '100%';
+  document.getElementById('result-score').textContent = score;
+  document.getElementById('bd-correct').textContent = correctCount;
+  document.getElementById('bd-wrong').textContent = questions.length - correctCount;
+  document.getElementById('bd-score').textContent = score + ' / 120';
+
+  let trophy, title, msg, stars, rank;
+  if (score >= 100) {
+    trophy = '🏆'; title = 'SELAMAT!'; stars = 5;
+    msg = 'Kamu mendapatkan nilai sempurna!\nKamu adalah Penjelajah Tata Surya Hebat! 🚀';
+    rank = 'Sangat Baik';
+  } else if (score >= 80) {
+    trophy = '🎉'; title = 'Kerja Bagus!'; stars = 4;
+    msg = 'Kamu sudah memahami sebagian besar materi. Luar biasa!';
+    rank = 'Baik';
+  } else if (score >= 60) {
+    trophy = '👍'; title = 'Terus Semangat!'; stars = 3;
+    msg = 'Belajar lagi agar lebih hebat. Kamu pasti bisa!';
+    rank = 'Cukup';
+  } else {
+    trophy = '📚'; title = 'Jangan Menyerah!'; stars = 2;
+    msg = 'Ayo belajar dan bermain lagi. Semangat!';
+    rank = 'Perlu Belajar';
+  }
+
+  document.getElementById('result-trophy').textContent = trophy;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-msg').textContent = msg;
+  document.getElementById('bd-rank').textContent = rank;
+
+  const starsRow = document.getElementById('stars-row');
+  starsRow.innerHTML = '';
+  for (let i = 1; i <= 5; i++) {
+    const s = document.createElement('span');
+    s.className = 'star ' + (i <= stars ? 'lit' : 'dim');
+    s.textContent = '⭐';
+    starsRow.appendChild(s);
+  }
+}
+
+function showOutro() { show('page-outro'); }
+
+// Stars animation
+const canvas = document.getElementById('starCanvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+
+function initStars() {
+  const root = document.getElementById('game-root');
+  canvas.width = root.offsetWidth || 680;
+  canvas.height = root.offsetHeight || 560;
+  stars = [];
+  for (let i = 0; i < 80; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.5 + 0.3,
+      alpha: Math.random(),
+      speed: Math.random() * 0.008 + 0.003,
+    });
+  }
+}
+
+function animateStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    s.alpha += s.speed;
+    if (s.alpha > 1 || s.alpha < 0) s.speed = -s.speed;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${Math.abs(s.alpha)})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(animateStars);
+}
+
+initStars();
+animateStars();
+window.addEventListener('resize', initStars);
+</script>
